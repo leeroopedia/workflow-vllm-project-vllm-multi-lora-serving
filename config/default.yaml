@@ -1,0 +1,41 @@
+# Multi-LoRA Serving Configuration
+# ================================
+# This file defines the base model, LoRA engine settings, and adapter registry.
+
+# Base model configuration
+model:
+  name: "meta-llama/Llama-3.2-3B-Instruct"
+  dtype: "auto"
+  # Fraction of GPU memory reserved for KV cache (0.0 - 1.0)
+  gpu_memory_utilization: 0.9
+  # Maximum concurrent sequences the engine will process
+  max_num_seqs: 256
+  # Number of GPUs for tensor parallelism (1 = single GPU)
+  tensor_parallel_size: 1
+
+# LoRA engine settings
+lora:
+  # Must be True to enable multi-LoRA support
+  enable: true
+  # Max LoRA adapters active in a single batch. Higher = more GPU memory.
+  max_loras: 4
+  # Maximum rank across all adapters. Set to the highest rank you use.
+  max_lora_rank: 16
+  # Number of LoRA adapters cached on CPU for fast hot-swapping.
+  # Set higher if you frequently rotate many adapters.
+  max_cpu_loras: 8
+
+# LoRA adapter registry
+# Each adapter needs a unique name, integer ID (> 0), and source location.
+adapters:
+  - name: "sql-lora"
+    id: 1
+    source: "jeeejeee/llama32-3b-text2sql-spider"
+    # source can be a HuggingFace repo ID or a local directory path
+
+# Default sampling parameters
+sampling:
+  temperature: 0.0
+  max_tokens: 256
+  top_p: 1.0
+  top_k: -1
